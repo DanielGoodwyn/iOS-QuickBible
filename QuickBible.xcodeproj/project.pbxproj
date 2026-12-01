@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		378646F2AC04C8FEEBDC8C73 /* Pods_QuickBible.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B8894824D220B5FD583CD39C /* Pods_QuickBible.framework */; };
 		7E2511DC2343E8F700AEE617 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2511DB2343E8F700AEE617 /* AppDelegate.swift */; };
 		7E2511DE2343E8F700AEE617 /* ProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2511DD2343E8F700AEE617 /* ProfileViewController.swift */; };
 		7E2511E12343E8F700AEE617 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7E2511DF2343E8F700AEE617 /* Main.storyboard */; };
@@ -27,6 +28,8 @@
 		7EA3765123A24D7300D5C228 /* web.xml in Resources */ = {isa = PBXBuildFile; fileRef = 7EA3765023A24D7300D5C228 /* web.xml */; };
 		7EB539EA23E765EB004C501B /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB539E923E765EB004C501B /* ViewController.swift */; };
 		7EE3DCFB23622F7E0095BE48 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7EE3DCFA23622F7E0095BE48 /* GoogleService-Info.plist */; };
+		A13000000000000000000001 /* BundledBible.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13000000000000000000002 /* BundledBible.swift */; };
+		A13000000000000000000003 /* kjv.xml in Resources */ = {isa = PBXBuildFile; fileRef = A13000000000000000000004 /* kjv.xml */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +57,8 @@
 		7EB539E923E765EB004C501B /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		7EE3DCFA23622F7E0095BE48 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		90CD8A47603BA0C821E31E9E /* Pods-QuickBible.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-QuickBible.debug.xcconfig"; path = "Target Support Files/Pods-QuickBible/Pods-QuickBible.debug.xcconfig"; sourceTree = "<group>"; };
+		A13000000000000000000002 /* BundledBible.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledBible.swift; sourceTree = "<group>"; };
+		A13000000000000000000004 /* kjv.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = kjv.xml; sourceTree = SOURCE_ROOT; };
 		B336C9C136E6F7742CF9A5A3 /* Pods-QuickBible.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-QuickBible.release.xcconfig"; path = "Target Support Files/Pods-QuickBible/Pods-QuickBible.release.xcconfig"; sourceTree = "<group>"; };
 		B8894824D220B5FD583CD39C /* Pods_QuickBible.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_QuickBible.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -63,6 +68,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				378646F2AC04C8FEEBDC8C73 /* Pods_QuickBible.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,6 +100,7 @@
 				7E2511DB2343E8F700AEE617 /* AppDelegate.swift */,
 				7EB539E923E765EB004C501B /* ViewController.swift */,
 				7E2511DD2343E8F700AEE617 /* ProfileViewController.swift */,
+				A13000000000000000000002 /* BundledBible.swift */,
 				7E2E44AD23938396002381E9 /* BibleViewController.swift */,
 				7E2511DF2343E8F700AEE617 /* Main.storyboard */,
 				7E2511E22343E8F900AEE617 /* Assets.xcassets */,
@@ -110,6 +117,7 @@
 				7E34A7F523DA1F1000A55E67 /* Satisfy-Regular.ttf */,
 				7E34A7EE23D9D4A400A55E67 /* SourceCodePro-Regular.ttf */,
 				7E34A7F623DA1F1F00A55E67 /* Ubuntu-Regular.ttf */,
+				A13000000000000000000004 /* kjv.xml */,
 				7EA3765023A24D7300D5C228 /* web.xml */,
 				7E34A7EA23D59FDB00A55E67 /* ref.csv */,
 			);
@@ -194,6 +202,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E34A7FD23DA1F3E00A55E67 /* Ubuntu-Regular.ttf in Resources */,
+				A13000000000000000000003 /* kjv.xml in Resources */,
 				7EA3765123A24D7300D5C228 /* web.xml in Resources */,
 				7E34A7EF23D9D69700A55E67 /* SourceCodePro-Regular.ttf in Resources */,
 				7E34A7F823DA1F2B00A55E67 /* PlayfairDisplay-VariableFont:wght.ttf in Resources */,
@@ -262,6 +271,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E2511DE2343E8F700AEE617 /* ProfileViewController.swift in Sources */,
+				A13000000000000000000001 /* BundledBible.swift in Sources */,
 				7E2E44AE23938396002381E9 /* BibleViewController.swift in Sources */,
 				7EB539EA23E765EB004C501B /* ViewController.swift in Sources */,
 				7E2511DC2343E8F700AEE617 /* AppDelegate.swift in Sources */,
@@ -343,7 +353,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -400,7 +410,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -419,11 +429,11 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 38;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
 				DEVELOPMENT_TEAM = 3YH5RQ572Q;
 				INFOPLIST_FILE = QuickBible/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -447,11 +457,11 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 38;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
 				DEVELOPMENT_TEAM = 3YH5RQ572Q;
 				INFOPLIST_FILE = QuickBible/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
