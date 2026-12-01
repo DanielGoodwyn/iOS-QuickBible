@@ -1,0 +1,22 @@
+import Foundation
+
+let root = URL(fileURLWithPath: CommandLine.arguments[1])
+let source = URL(fileURLWithPath: CommandLine.arguments[2])
+let web = try BundledBible(data: Data(contentsOf: root.appendingPathComponent("web.xml")))
+let kjv = try BundledBible(data: Data(contentsOf: root.appendingPathComponent("kjv.xml")))
+precondition(web.chapters.count == 66 && web.chapterCount == 1189)
+precondition(kjv.chapters.count == 66 && kjv.chapterCount == 1189 && kjv.verseCount == 31102)
+for line in try String(contentsOf: source, encoding: .utf8).split(separator: "\n") {
+    let fields = line.split(separator: "\t", maxSplits: 1)
+    let reference = String(fields[0])
+    let colon = reference.lastIndex(of: ":")!
+    let space = reference[..<colon].lastIndex(of: " ")!
+    let book = String(reference[..<space])
+    let chapter = Int(reference[reference.index(after: space)..<colon])!
+    let verse = Int(reference[reference.index(after: colon)...])!
+    precondition(kjv.verses(book: book, chapter: chapter)[verse - 1] == "\(verse). \(fields[1])", reference)
+}
+let fragmented = try BundledBible(data: Data("<bible><book><h>Genesis</h><c>1</c><v>1. Alpha &amp; omega</v><v>2. Second</v></book></bible>".utf8))
+precondition(fragmented.verses(book: "Genesis", chapter: 1) == ["1. Alpha & omega", "2. Second"])
+precondition(web.verses(book: "John", chapter: 3)[15].contains("For God so loved the world"))
+print("WEB: \(web.verseCount) verses, \(web.chapterCount) chapters. KJV: all \(kjv.verseCount) verses match the pinned source. XML character fragments preserved.")

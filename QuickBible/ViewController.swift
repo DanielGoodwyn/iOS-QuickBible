@@ -42,24 +42,10 @@ class ViewController: UIViewController, BibleViewControllerDelegate, ProfileView
     }
     override func viewDidAppear(_ animated: Bool) {
         checkIfUserIsSignedIn()
-        if online {
-            self.ref.child("users").child(self.uid).observeSingleEvent(of: .value, with: { (snapshot) in
-                let value = snapshot.value as? NSDictionary
-                let currentPage = value?["currentPage"] as? String ?? ""
-                if currentPage == "profile" {
-                    self.identifier = "ProfileViewController"
-                } else {
-                    self.identifier = "BibleViewController"
-                }
-                self.presentViewController()
-            }) { (error) in
-                self.alert(alertText: error.localizedDescription)
-                //self.presentViewController()
-            }
-        } else {
-            presentViewController()
-        }
+        // Installed texts and cached reader state must open before network synchronization.
+        presentViewController()
     }
+
     func checkIfUserIsSignedIn() {
         do {
             if Auth.auth().currentUser != nil {

@@ -6,7 +6,7 @@ import FirebaseDatabase
 protocol BibleViewControllerDelegate: NSObjectProtocol{
     func presentViewControllerWithIdentifier(data: String)
 }
-class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataSource, UITableViewDelegate {
+class BibleViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     weak var delegate: BibleViewControllerDelegate?
     
     //MARK: Launch Firebase
@@ -70,7 +70,9 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
     let booksOfBible = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"]
     let booksOfBiblePaths = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1_Samuel", "2_Samuel", "1_Kings", "2_Kings", "1_Chronicles", "2_Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1_Corinthians", "2_Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1_Thessalonians", "2_Thessalonians", "1_Timothy", "2_Timothy", "Titus", "Philemon", "Hebrews", "James", "1_Peter", "2_Peter", "1_John", "2_John", "3_John", "Jude", "Revelation"]
     let numberOfChaptersInBooksOfBible = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22]
-    var versesInBible = [String]()
+    var editions: [String: BundledBible] = [:]
+    var currentTranslation = "WEB"
+    private var connectionIsObserved = false
     var crossReferences = [String]()
     var selectedVerses = ["x"]
     var versesInCurrentChapter = [String]()
@@ -137,26 +139,6 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
     
     //MARK: Import Resources
     
-    func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [: ]) {
-        element = elementName
-    }
-    func parser(_ parser: XMLParser, foundCharacters string: String) {
-        let parsedContent = string.trimmingCharacters(in: NSCharacterSet.whitespacesAndNewlines)
-        if !parsedContent.isEmpty {
-            if element == "c" {
-                parsedChapter = parsedContent
-            }
-            if element == "h" {
-                parsedBook = parsedContent
-            }
-            if element == "v" {
-                versesInBible.append(parsedBook + "_" + parsedChapter + ":" + parsedContent)
-            }
-        }
-    }
-    func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) {
-    }
-    
     //MARK: Launch
     
     override func viewWillLayoutSubviews() { checkIfOnline() }
@@ -166,6 +148,7 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
         //MARK: Launch Firebase
         
         uid = Auth.auth() .currentUser?.uid ?? ""
+        restoreReaderState()
         
         //MARK: Set Screen Size
         
@@ -191,10 +174,9 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
         
         //MARK: Import Resources
         
-        let parser = XMLParser(contentsOf: NSURL(fileURLWithPath :(Bundle.main.path(forResource: "web", ofType: "xml"))!)as URL)
-        parser?.delegate = self
-        parser?.parse()
-        
+        do { editions = try BundledBible.installed.get() }
+        catch { preconditionFailure("Quick Bible's installed Bible resources are invalid: \(error)") }
+
         let bundle = Bundle.main
         let path = bundle.path(forResource: "ref", ofType: "csv")
         let file = FileManager.default
@@ -269,6 +251,12 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
                 self.night = value?["night"] as? Bool ?? false
                 self.currentFontFamily = value?["currentFontFamily"] as? String ?? "Poppins-Regular"
                 self.currentFontSize = value?["currentFontSize"] as? CGFloat ?? 18
+                let translation = value?["currentTranslation"] as? String ?? self.currentTranslation
+                if self.editions[translation] != nil && translation != self.currentTranslation {
+                    self.currentTranslation = translation
+                    self.locate(isRandom: false)
+                }
+                self.saveReaderState()
                 if !self.chapterHasRendered {
                     self.locate(isRandom: false)
                     self.chapterHasRendered = true
@@ -639,32 +627,10 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
     //MARK: Top - Listeners
     
     @IBAction func nightMode(_ sender: Any) {
-        var isChanged = false
-        ref.child("users").child(uid).observeSingleEvent(of: .value, with: {(snapshot)in
-            let value = snapshot.value as? NSDictionary
-            self.night = value?["night"] as? Bool ?? false
-            if self.night {
-                self.night = false
-            } else {
-                self.night = true
-            }
-            self.setStyle()
-            self.ref.child(( "users/" + self.uid + "/night")) .setValue(self.night)
-            isChanged = true
-        }) {(error)in
-            self.alert(alertText: error.localizedDescription)
-            if self.night {
-                self.night = false
-            }
-        }
-        if !isChanged {
-            if self.night {
-                self.night = false
-            } else {
-                self.night = true
-            }
-            setStyle()
-        }
+        night.toggle()
+        setStyle()
+        saveReaderState()
+        ref.child("users/" + uid + "/night").setValue(night)
         heavyFeedback()
     }
     @IBAction func random(_ sender: Any) {
@@ -1070,6 +1036,17 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
             self.present(ascFontSize, animated: false, completion: nil)
         }
         ascSettings.addAction(fontSizeActionButton)
+        let translationButton = UIAlertAction(title: "Translation: " + currentTranslation, style: .default) { _ in
+            let choices = UIAlertController(title: "Translation", message: self.currentTranslation, preferredStyle: .actionSheet)
+            for translation in ["WEB", "KJV"] {
+                choices.addAction(UIAlertAction(title: translation, style: .default) { _ in self.setTranslation(translation) })
+            }
+            choices.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            choices.popoverPresentationController?.sourceView = self.mainBackground
+            choices.popoverPresentationController?.sourceRect = self.mainBackground.bounds
+            self.present(choices, animated: false)
+        }
+        ascSettings.addAction(translationButton)
         let clearHistoryActionButton = UIAlertAction(title: "Clear History", style: .default) { _ in
             self.lightFeedback()
             self.ref.child("users/" + self.uid + "/history").removeValue()
@@ -1301,6 +1278,32 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
     }
     
     //MARK: Settings - Functions
+
+    private var readerStateKey: String { "QuickBible.reader." + uid }
+    private func restoreReaderState() {
+        guard let state = UserDefaults.standard.dictionary(forKey: readerStateKey) else { return }
+        currentTranslation = state["currentTranslation"] as? String == "KJV" ? "KJV" : "WEB"
+        currentBook = state["currentBook"] as? Int ?? 1
+        currentChapter = state["currentChapter"] as? Int ?? 1
+        currentVerse = state["currentVerse"] as? Int ?? 1
+        currentFontFamily = state["currentFontFamily"] as? String ?? "Poppins-Regular"
+        currentFontSize = CGFloat(state["currentFontSize"] as? Double ?? 18)
+        night = state["night"] as? Bool ?? false
+        bottomNavigationMode = state["bottomNavigationMode"] as? String ?? "Verse"
+    }
+    private func saveReaderState() {
+        UserDefaults.standard.set(["currentTranslation": currentTranslation, "currentBook": currentBook,
+            "currentChapter": currentChapter, "currentVerse": currentVerse, "currentFontFamily": currentFontFamily,
+            "currentFontSize": Double(currentFontSize), "night": night, "bottomNavigationMode": bottomNavigationMode], forKey: readerStateKey)
+    }
+    func setTranslation(_ translation: String) {
+        guard editions[translation] != nil else { return }
+        lightFeedback()
+        currentTranslation = translation
+        locate(isRandom: false)
+        saveReaderState()
+        ref.child("users/" + uid).updateChildValues(["currentTranslation": translation, "currentVerse": currentVerse])
+    }
     
     func setFullscreen() {
         fullscreenIsActive = true
@@ -1364,8 +1367,11 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
         leftImage.alpha = 1
         rightImage.alpha = 1
         highlights = [Int]()
+        goTo(isRandom: isRandom)
+        let requestedBook = currentBook, requestedChapter = currentChapter
         if online {
             ref.child("users/" + uid + "/highlights/" + String(currentBook)) .observeSingleEvent(of: .value, with: {(snapshot)in
+                guard self.currentBook == requestedBook && self.currentChapter == requestedChapter else { return }
                 let value = snapshot.value as? NSDictionary
                 do {
                     let valuesString = value?[String(self.currentChapter)] as? String ?? ""
@@ -1375,10 +1381,10 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
                         self.highlights = self.highlights.filter {$0 != -1}
                     }
                 }
-                self.goTo(isRandom: isRandom)
+                if self.currentBook == requestedBook && self.currentChapter == requestedChapter {
+                    self.content.reloadData()
+                }
             })
-        } else {
-            goTo(isRandom: isRandom)
         }
     }
     func goTo(isRandom: Bool) {
@@ -1387,13 +1393,12 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
             selectedVerses = [String]()
             storeSelection()
         }
-        var n = 0
-        for string in versesInBible {
-            if string.starts(with: booksOfBible[currentBook - 1] + "_" + currentChapter.description + ":") {
-                versesInCurrentChapter.append(versesInBible[n].replacingOccurrences(of :(booksOfBible[currentBook - 1] + "_" + currentChapter.description + ":"), with: ""))
-            }
-            n = n + 1
-        }
+        currentBook = min(max(currentBook, 1), booksOfBible.count)
+        currentChapter = min(max(currentChapter, 1), numberOfChaptersInBooksOfBible[currentBook - 1])
+        versesInCurrentChapter = editions[currentTranslation]?.verses(book: booksOfBible[currentBook - 1], chapter: currentChapter) ?? []
+        guard !versesInCurrentChapter.isEmpty else { return }
+        currentVerse = min(max(currentVerse, 1), versesInCurrentChapter.count)
+        saveReaderState()
         var chapter = ""
         for string in versesInCurrentChapter {
             chapter = chapter + string + " \n"
@@ -1882,6 +1887,8 @@ class BibleViewController: UIViewController, XMLParserDelegate, UITableViewDataS
     //MARK: Check if Online
     
     func checkIfOnline() {
+        guard !connectionIsObserved else { return }
+        connectionIsObserved = true
         let connectedRef = Database.database() .reference(withPath: ".info/connected")
         connectedRef.observe(.value, with :{snapshot in
             if let connected = snapshot.value as? Bool, connected {

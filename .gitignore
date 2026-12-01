@@ -1,0 +1,8 @@
+/kjv.xml
+/.qa/
+/.build-kjv/
+__pycache__/
+.DS_Store
+
+# Rebuild the pinned CocoaPods dependencies with pod install --deployment.
+/Pods/
