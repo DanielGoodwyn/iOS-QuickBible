@@ -34,7 +34,12 @@ final class BundledBible: NSObject, XMLParserDelegate {
 
     var chapterCount: Int { chapters.values.reduce(0) { $0 + $1.count } }
     var verseCount: Int { chapters.values.reduce(0) { $0 + $1.values.reduce(0) { $0 + $1.count } } }
-    func verses(book: String, chapter: Int) -> [String] { chapters[book]?[chapter] ?? [] }
+    private static func canonicalBook(_ name: String) -> String {
+        name == "Psalm" ? "Psalms" : name
+    }
+    func verses(book: String, chapter: Int) -> [String] {
+        chapters[Self.canonicalBook(book)]?[chapter] ?? []
+    }
 
     static func validSelection(_ values: [String], verseCount: Int) -> [String] {
         var seen = Set<Int>()
@@ -49,7 +54,7 @@ final class BundledBible: NSObject, XMLParserDelegate {
     private func finishField() {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if field == "h" {
-            book = value
+            book = Self.canonicalBook(value)
         } else if field == "c", let number = Int(value) {
             chapter = number
         } else if field == "v" {

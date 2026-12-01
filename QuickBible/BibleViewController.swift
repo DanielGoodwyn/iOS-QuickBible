@@ -274,6 +274,8 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         
         //MARK: Middle - Listeners
         
+        content.accessibilityIdentifier = "reader.verses"
+        topLabel.accessibilityIdentifier = "reader.reference"
         content.delegate = self
         content.dataSource = self
         content.separatorStyle = UITableViewCell.SeparatorStyle.none
@@ -930,141 +932,37 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         }
         dismiss(animated: false, completion: nil)
     }
+    private func presentBottomOptions(title: String, choices: [BottomOptionsViewController.Choice]) {
+        let controller = BottomOptionsViewController(title: title, choices: choices, night: night)
+        present(controller, animated: true)
+    }
+
     func settings() {
-        setScreenSize()
-        let ascSettings: UIAlertController = UIAlertController(title: "Settings", message: "", preferredStyle: .actionSheet)
-        let fullscreenButton = UIAlertAction(title: "Fullscreen", style: .default) { _ in
-            self.lightFeedback()
-            self.setFullscreen()
-        }
-        ascSettings.addAction(fullscreenButton)
-        let fontFamilyActionButton = UIAlertAction(title: "Font Family", style: .default) { _ in
-            self.lightFeedback()
-            let ascFontFamily: UIAlertController = UIAlertController(title: "Font Family", message: "", preferredStyle: .actionSheet)
-            let icelandActionButton = UIAlertAction(title: "Iceland", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Iceland")
-            }
-            ascFontFamily.addAction(icelandActionButton)
-            let loraActionButton = UIAlertAction(title: "Lora", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Lora-Regular")
-            }
-            ascFontFamily.addAction(loraActionButton)
-            let oswaldActionButton = UIAlertAction(title: "Oswald", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Oswald-Regular")
-            }
-            ascFontFamily.addAction(oswaldActionButton)
-            let playfairActionButton = UIAlertAction(title: "Playfair", style: .default) { _ in
-                self.setFontFamily(fontFamily: "PlayfairDisplay-Regular")
-            }
-            ascFontFamily.addAction(playfairActionButton)
-            let poppinsActionButton = UIAlertAction(title: "Poppins", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Poppins-Regular")
-            }
-            ascFontFamily.addAction(poppinsActionButton)
-            let ralewayActionButton = UIAlertAction(title: "Raleway", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Raleway-Regular")
-            }
-            ascFontFamily.addAction(ralewayActionButton)
-            let robotoActionButton = UIAlertAction(title: "Roboto", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Roboto-Regular")
-            }
-            ascFontFamily.addAction(robotoActionButton)
-            let satisfyActionButton = UIAlertAction(title: "Satisfy", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Satisfy-Regular")
-            }
-            ascFontFamily.addAction(satisfyActionButton)
-            let sourceCodeActionButton = UIAlertAction(title: "Source Code", style: .default) { _ in
-                self.setFontFamily(fontFamily: "SourceCodePro-Regular")
-            }
-            ascFontFamily.addAction(sourceCodeActionButton)
-            let ubuntuActionButton = UIAlertAction(title: "Ubuntu", style: .default) { _ in
-                self.setFontFamily(fontFamily: "Ubuntu-Regular")
-            }
-            ascFontFamily.addAction(ubuntuActionButton)
-            let cancelActionButton = UIAlertAction(title: "Cancel", style: .cancel) { _ in
-                self.lightFeedback()
-            }
-            ascFontFamily.addAction(cancelActionButton)
-            let popoverPresentationController = ascFontFamily.popoverPresentationController
-            popoverPresentationController?.sourceView = self.view
-            popoverPresentationController?.sourceRect = CGRect(x: self.screenWidth / 2, y: ( -1 * self.screenHeight / 2 ) + ( 1 / 6 * self.screenHeight ), width: self.screenWidth, height: self.screenHeight)
-            self.present(ascFontFamily, animated: false, completion: nil)
-        }
-        ascSettings.addAction(fontFamilyActionButton)
-        let fontSizeActionButton = UIAlertAction(title: "Font Size", style: .default) { _ in
-            self.lightFeedback()
-            let ascFontSize: UIAlertController = UIAlertController(title: "Font Family", message: "", preferredStyle: .actionSheet)
-            let eighteenActionButton = UIAlertAction(title: "18", style: .default) { _ in
-                self.setFontSize(fontSize: 18)
-            }
-            ascFontSize.addAction(eighteenActionButton)
-            let twentyActionButton = UIAlertAction(title: "20", style: .default) { _ in
-                self.setFontSize(fontSize: 20)
-            }
-            ascFontSize.addAction(twentyActionButton)
-            let twentyTwoActionButton = UIAlertAction(title: "22", style: .default) { _ in
-                self.setFontSize(fontSize: 22)
-            }
-            ascFontSize.addAction(twentyTwoActionButton)
-            let twentyFourActionButton = UIAlertAction(title: "24", style: .default) { _ in
-                self.setFontSize(fontSize: 24)
-            }
-            ascFontSize.addAction(twentyFourActionButton)
-            let twentySixActionButton = UIAlertAction(title: "26", style: .default) { _ in
-                self.setFontSize(fontSize: 26)
-            }
-            ascFontSize.addAction(twentySixActionButton)
-            let twentyEightActionButton = UIAlertAction(title: "28", style: .default) { _ in
-                self.setFontSize(fontSize: 28)
-            }
-            ascFontSize.addAction(twentyEightActionButton)
-            let thirtyActionButton = UIAlertAction(title: "30", style: .default) { _ in
-                self.setFontSize(fontSize: 30)
-            }
-            ascFontSize.addAction(thirtyActionButton)
-            let thirtyTwoActionButton = UIAlertAction(title: "32", style: .default) { _ in
-                self.setFontSize(fontSize: 32)
-            }
-            ascFontSize.addAction(thirtyTwoActionButton)
-            let cancelActionButton = UIAlertAction(title: "Cancel", style: .cancel) { _ in
-                self.lightFeedback()
-            }
-            ascFontSize.addAction(cancelActionButton)
-            let popoverPresentationController = ascFontSize.popoverPresentationController
-            popoverPresentationController?.sourceView = self.view
-            popoverPresentationController?.sourceRect = CGRect(x: self.screenWidth / 2, y: ( -1 * self.screenHeight / 2 ) + ( 1 / 6 * self.screenHeight ), width: self.screenWidth, height: self.screenHeight)
-            self.present(ascFontSize, animated: false, completion: nil)
-        }
-        ascSettings.addAction(fontSizeActionButton)
-        let translationButton = UIAlertAction(title: "Translation: " + currentTranslation, style: .default) { _ in
-            let choices = UIAlertController(title: "Translation", message: self.currentTranslation, preferredStyle: .actionSheet)
-            for translation in ["WEB", "KJV"] {
-                choices.addAction(UIAlertAction(title: translation, style: .default) { _ in self.setTranslation(translation) })
-            }
-            choices.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-            choices.popoverPresentationController?.sourceView = self.mainBackground
-            choices.popoverPresentationController?.sourceRect = self.mainBackground.bounds
-            self.present(choices, animated: false)
-        }
-        ascSettings.addAction(translationButton)
-        let clearHistoryActionButton = UIAlertAction(title: "Clear History", style: .default) { _ in
-            self.lightFeedback()
-            self.ref.child("users/" + self.uid + "/history").removeValue()
-        }
-        ascSettings.addAction(clearHistoryActionButton)
-        let clearHighlightsActionButton = UIAlertAction(title: "Clear Highlights", style: .default) { _ in
-            self.lightFeedback()
-            self.ref.child("users/" + self.uid + "/highlights").removeValue()
-        }
-        ascSettings.addAction(clearHighlightsActionButton)
-        let cancelActionButton = UIAlertAction(title: "Cancel", style: .cancel) { _ in
-            self.lightFeedback()
-        }
-        ascSettings.addAction(cancelActionButton)
-        let popoverPresentationController = ascSettings.popoverPresentationController
-        popoverPresentationController?.sourceView = self.view
-        popoverPresentationController?.sourceRect = CGRect(x: screenWidth / 2, y: ( -1 * screenHeight / 2 ) + ( 1 / 6 * screenHeight ), width: screenWidth, height: screenHeight)
-        present(ascSettings, animated: false, completion: nil)
+        presentBottomOptions(title: "Settings", choices: [
+            ("Fullscreen", { self.lightFeedback(); self.setFullscreen() }),
+            ("Font Family", {
+                let families = [("Iceland", "Iceland"), ("Lora", "Lora-Regular"),
+                    ("Oswald", "Oswald-Regular"), ("Playfair Display", "PlayfairDisplay-Regular"),
+                    ("Poppins", "Poppins-Regular"), ("Raleway", "Raleway-Regular"),
+                    ("Roboto", "Roboto-Regular"), ("Satisfy", "Satisfy-Regular"),
+                    ("Source Code", "SourceCodePro-Regular"), ("Ubuntu", "Ubuntu-Regular")]
+                self.presentBottomOptions(title: "Font Family", choices: families.map { name, font in
+                    (name, { self.setFontFamily(fontFamily: font) })
+                })
+            }),
+            ("Font Size", {
+                self.presentBottomOptions(title: "Font Size", choices: [18, 20, 22, 24, 26, 28, 30, 32].map { size in
+                    (String(size), { self.setFontSize(fontSize: CGFloat(size)) })
+                })
+            }),
+            ("Translation: " + currentTranslation, {
+                self.presentBottomOptions(title: "Translation", choices: ["WEB", "KJV"].map { translation in
+                    (translation, { self.setTranslation(translation) })
+                })
+            }),
+            ("Clear History", { self.lightFeedback(); self.ref.child("users/" + self.uid + "/history").removeValue() }),
+            ("Clear Highlights", { self.lightFeedback(); self.ref.child("users/" + self.uid + "/highlights").removeValue() })
+        ])
     }
     func versions() {
         let urlString = "https://biblehub.com/" + booksOfBiblePaths[currentBook - 1].lowercased() + "/" + currentChapter.description + "-" + currentVerse.description + ".htm"
@@ -1900,5 +1798,70 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
                 self.statusBar.alpha = 1
             }
         })
+    }
+}
+
+
+/// Settings and its choices stay in a full-width bottom sheet, independent of popover anchoring.
+private final class BottomOptionsViewController: UITableViewController {
+    typealias Choice = (title: String, action: () -> Void)
+    private let heading: String
+    private let choices: [Choice]
+
+    init(title: String, choices: [Choice], night: Bool) {
+        self.heading = title
+        self.choices = choices
+        super.init(style: .insetGrouped)
+        modalPresentationStyle = .pageSheet
+        overrideUserInterfaceStyle = night ? .dark : .light
+        let height = CGFloat(choices.count + 1) * 52 + 100
+        if let sheet = sheetPresentationController {
+            if #available(iOS 16.0, *) {
+                sheet.detents = [.custom(identifier: .init("options")) { min(height, $0.maximumDetentValue) }]
+            } else {
+                sheet.detents = height > 450 ? [.large()] : [.medium()]
+            }
+            sheet.prefersGrabberVisible = true
+            sheet.prefersEdgeAttachedInCompactHeight = true
+            sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = false
+            sheet.prefersScrollingExpandsWhenScrolledToEdge = false
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("Use the choices initializer") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.accessibilityIdentifier = "reader.options"
+        tableView.rowHeight = 52
+        tableView.sectionHeaderHeight = 8
+        tableView.sectionFooterHeight = 8
+        let title = UILabel(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 52))
+        title.text = heading
+        title.textAlignment = .center
+        title.font = .preferredFont(forTextStyle: .headline)
+        title.accessibilityTraits = .header
+        title.accessibilityIdentifier = "reader.options.title"
+        tableView.tableHeaderView = title
+    }
+
+    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        section == 0 ? choices.count : 1
+    }
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        let title = indexPath.section == 0 ? choices[indexPath.row].title : "Cancel"
+        cell.textLabel?.text = title
+        cell.textLabel?.textAlignment = .center
+        cell.textLabel?.textColor = view.tintColor
+        cell.textLabel?.font = .preferredFont(forTextStyle: .body)
+        cell.accessibilityIdentifier = "option." + title
+        cell.accessibilityTraits = .button
+        return cell
+    }
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let action = indexPath.section == 0 ? choices[indexPath.row].action : {}
+        dismiss(animated: true) { action() }
     }
 }
