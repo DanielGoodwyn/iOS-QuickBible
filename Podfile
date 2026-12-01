@@ -6,7 +6,7 @@ target 'QuickBible' do
   use_frameworks!
 
   # Pods for QuickBible
-  pod 'Firebase/Core', '12.19.3'
+  pod 'Firebase/CoreOnly', '12.19.3'
   pod 'Firebase/Auth', '12.19.3'
   pod 'Firebase/Database', '12.19.3'
 end
