@@ -1243,6 +1243,7 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         setSelection()
     }
     func copyPassage() {
+        selectedVerses = BundledBible.validSelection(selectedVerses, verseCount: versesInCurrentChapter.count)
         var selectedReferenceString = ""
         var clipboardText = ""
         let lineBreak = "\n"
@@ -1302,7 +1303,7 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         currentTranslation = translation
         locate(isRandom: false)
         saveReaderState()
-        ref.child("users/" + uid).updateChildValues(["currentTranslation": translation, "currentVerse": currentVerse])
+        ref.child("users/" + uid).updateChildValues(["currentTranslation": translation, "currentVerse": currentVerse, "selectedVerses": selectedVerses])
     }
     
     func setFullscreen() {
@@ -1397,6 +1398,7 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         currentChapter = min(max(currentChapter, 1), numberOfChaptersInBooksOfBible[currentBook - 1])
         versesInCurrentChapter = editions[currentTranslation]?.verses(book: booksOfBible[currentBook - 1], chapter: currentChapter) ?? []
         guard !versesInCurrentChapter.isEmpty else { return }
+        selectedVerses = BundledBible.validSelection(selectedVerses, verseCount: versesInCurrentChapter.count)
         currentVerse = min(max(currentVerse, 1), versesInCurrentChapter.count)
         saveReaderState()
         var chapter = ""
@@ -1636,15 +1638,14 @@ class BibleViewController: UIViewController, UITableViewDataSource, UITableViewD
         menuCopyLabel.font = UIFont(name: currentFontFamily, size: menuFontSize)
     }
     func setSelection() {
-        var index = 0
-        while index < selectedVerses.count {
-            if selectedVerses[index] != "x" {
-                content.selectRow(at: IndexPath(row: Int(selectedVerses[index]) ?? 0, section: 0), animated: false, scrollPosition: UITableView.ScrollPosition.none)
+        for value in BundledBible.validSelection(selectedVerses, verseCount: versesInCurrentChapter.count) {
+            if let row = Int(value) {
+                content.selectRow(at: IndexPath(row: row, section: 0), animated: false, scrollPosition: .none)
             }
-            index = index + 1
         }
     }
     
+
     //MARK: Helpers
     
     func selectedReference() -> String {

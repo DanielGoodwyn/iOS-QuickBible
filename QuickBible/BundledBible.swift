@@ -36,6 +36,16 @@ final class BundledBible: NSObject, XMLParserDelegate {
     var verseCount: Int { chapters.values.reduce(0) { $0 + $1.values.reduce(0) { $0 + $1.count } } }
     func verses(book: String, chapter: Int) -> [String] { chapters[book]?[chapter] ?? [] }
 
+    static func validSelection(_ values: [String], verseCount: Int) -> [String] {
+        var seen = Set<Int>()
+        let valid = values.compactMap { value -> String? in
+            guard let index = Int(value), index >= 0, index < verseCount,
+                  seen.insert(index).inserted else { return nil }
+            return String(index)
+        }
+        return valid.isEmpty ? ["x"] : valid
+    }
+
     private func finishField() {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if field == "h" {

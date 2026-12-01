@@ -20,3 +20,8 @@ let fragmented = try BundledBible(data: Data("<bible><book><h>Genesis</h><c>1</c
 precondition(fragmented.verses(book: "Genesis", chapter: 1) == ["1. Alpha & omega", "2. Second"])
 precondition(web.verses(book: "John", chapter: 3)[15].contains("For God so loved the world"))
 print("WEB: \(web.verseCount) verses, \(web.chapterCount) chapters. KJV: all \(kjv.verseCount) verses match the pinned source. XML character fragments preserved.")
+
+precondition(BundledBible.validSelection(["15", "25", "x", "-1", "bad"], verseCount: web.verses(book: "Romans", chapter: 14).count) == ["15", "25"])
+precondition(BundledBible.validSelection(["15", "25", "x", "-1", "bad"], verseCount: kjv.verses(book: "Romans", chapter: 14).count) == ["15"])
+precondition(BundledBible.validSelection(["25"], verseCount: kjv.verses(book: "Romans", chapter: 14).count) == ["x"])
+print("Verse selections remain valid when switching chapter versification.")
